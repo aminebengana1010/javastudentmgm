@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPresence - Dashboard Simple</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #0f172a;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo-sub {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .menu {
+            padding: 16px 12px;
+        }
+
+        .menu-item {
+            display: block;
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .page-sub {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        .kpi-desc {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 220px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .stat-line {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .mini-bar-row {
+            margin-bottom: 12px;
+        }
+
+        .mini-bar-label {
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+
+        .mini-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .mini-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .alert-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .alert-row:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-red { background: #ef4444; }
+        .badge-orange { background: #f97316; }
+        .badge-green { background: #1d9e75; }
+        .badge-blue { background: #3b82f6; }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .course-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .course-desc {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f8fafc;
+            font-size: 14px;
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .chip-blue { background: #eff6ff; color: #1d4ed8; }
+        .chip-green { background: #f0fdf4; color: #15803d; }
+        .chip-red { background: #fff1f2; color: #be123c; }
+        .chip-orange { background: #fff7ed; color: #c2410c; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #475569;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 1fr 220px 180px;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .green { background: #1d9e75; }
+        .red { background: #ef4444; }
+        .blue { background: #3b82f6; }
+        .orange { background: #f97316; }
+
+        .message {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #475569;
+            min-height: 20px;
+        }
+
+        .report-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .report-name {
+            width: 180px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .report-bar {
+            flex: 1;
+            height: 14px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .report-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .report-value {
+            width: 50px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            width: 420px;
+            max-width: 90vw;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-gray {
+            background: #e2e8f0;
+            color: #475569;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .kpi-grid, .dashboard-grid, .course-grid, .form-grid, .toolbar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="logo">
+        <div class="logo-title">EduPresence</div>
+        <div class="logo-sub">Version simple du dashboard</div>
+    </div>
+    <div class="menu">
+        <button class="menu-item active" data-page="dashboard">Tableau de bord</button>
+        <button class="menu-item" data-page="etudiants">Etudiants</button>
+        <button class="menu-item" data-page="cours">Cours</button>
+        <button class="menu-item" data-page="presences">Presences</button>
+        <button class="menu-item" data-page="rapports">Rapports</button>
+    </div>
+</aside>
+
+<main class="main">
+    <section id="page-dashboard" class="page active">
+        <div class="page-title">Tableau de bord</div>
+        <div class="page-sub">Vue d ensemble simple et proche de l ancien projet.</div>
+
+        <div class="kpi-grid">
+            <div class="card">
+                <div class="kpi-label">Etudiants</div>
+                <div id="kpiStudents" class="kpi-value">0</div>
+                <div class="kpi-desc">Inscrits actifs</div>
+            </div>
+            <div class="card">
+                <div class="kpi-label">Cours</div>
+                <div id="kpiCourses" class="kpi-value">0</div>
+                <div class="kpi-desc">Cours programmes</div>
+            </div>
+            <div class="card">
+                <div class="kpi-label">Taux d assiduite</div>
+                <div id="kpiRate" class="kpi-value">0%</div>
+                <div class="kpi-desc">Presences + justifies</div>
+            </div>
+            <div class="card">
+                <div class="kpi-label">Absences</div>
+                <div id="kpiAbsences" class="kpi-value">0</div>
+                <div class="kpi-desc">Absences enregistrees</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">Repartition globale</div>
+                <div class="chart-box">
+                    <canvas id="donutChart"></canvas>
+                </div>
+                <div id="legendList" style="margin-top: 14px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">7 derniers jours</div>
+                <div class="chart-box">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Absences frequentes</div>
+                <div id="alertRows"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-etudiants" class="page">
+        <div class="page-title">Etudiants</div>
+        <div class="page-sub">Liste simple des etudiants inscrits.</div>
+
+        <div class="card">
+            <div class="toolbar">
+                <input id="searchStudentInput" type="text" placeholder="Rechercher par nom ou code">
+                <select id="classFilterSelect">
+                    <option value="">Toutes les classes</option>
+                </select>
+                <button id="exportStudentsCsvButton" class="btn blue">Export CSV</button>
+                <button id="addStudentBtn" class="btn green">+ Nouvel etudiant</button>
+            </div>
+            <table>
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Nom complet</th>
+                    <th>Classe</th>
+                    <th>Assiduite</th>
+                </tr>
+                </thead>
+                <tbody id="studentsTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="page-cours" class="page">
+        <div class="page-title">Cours</div>
+        <div class="page-sub">Meme idee que l ancien projet, mais plus simple.</div>
+
+        <div class="button-row" style="margin-bottom:14px;">
+            <button id="addMatiereBtn" class="btn green">+ Nouvelle matiere</button>
+        </div>
+
+        <div class="button-row" style="margin-bottom:14px;">
+            <button id="addMatiereBtn" class="btn green">+ Nouvelle matiere</button>
+        </div>
+
+        <div id="courseGrid" class="course-grid"></div>
+    </section>
+
+    <section id="page-presences" class="page">
+        <div class="page-title">Presences</div>
+        <div class="page-sub">Enregistrement facile des presences.</div>
+
+        <div class="card">
+            <div class="form-grid">
+                <div>
+                    <label>Etudiant</label>
+                    <select id="studentSelect"></select>
+                </div>
+                <div>
+                    <label>Date</label>
+                    <input id="attendanceDate" type="date">
+                </div>
+            </div>
+            <div class="button-row">
+                <button class="btn green" data-status="Present">Present</button>
+                <button class="btn red" data-status="Absent">Absent</button>
+                <button class="btn blue" data-status="Justifie">Justifie</button>
+                <button class="btn orange" data-status="Retard">Retard</button>
+            </div>
+            <div id="saveMessage" class="message"></div>
+        </div>
+
+        <div class="card" style="margin-top: 14px;">
+            <div class="card-title">Modifier une presence</div>
+            <div class="form-grid">
+                <div>
+                    <label>Presence enregistree</label>
+                    <select id="attendanceEditSelect"></select>
+                </div>
+                <div>
+                    <label>Nouveau statut</label>
+                    <select id="attendanceEditStatus">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Justifie">Justifie</option>
+                        <option value="Retard">Retard</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-row">
+                <button id="updateAttendanceButton" class="btn blue">Modifier le statut</button>
+            </div>
+            <div id="updateMessage" class="message"></div>
+        </div>
+    </section>
+
+    <section id="page-rapports" class="page">
+        <div class="page-title">Rapports</div>
+        <div class="page-sub">Taux d assiduite par etudiant.</div>
+
+        <div class="card">
+            <div class="card-title">Assiduite par etudiant</div>
+            <div id="reportRows"></div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal Nouvel Etudiant -->
+<div id="modalAddStudent" class="modal">
+    <div class="modal-content">
+        <div class="modal-title">Nouvel etudiant</div>
+        <div>
+            <label>Code etudiant</label>
+            <input id="modalStudentCode" type="text" placeholder="Ex: ETU006">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Nom complet</label>
+            <input id="modalStudentName" type="text" placeholder="Ex: Fatima El Amrani">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Classe</label>
+            <select id="modalStudentClass">
+                <option value="">Choisir une classe</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmAddStudent" class="btn green">Ajouter</button>
+            <button id="cancelAddStudent" class="btn-gray">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouvelle Matiere -->
+<div id="modalAddMatiere" class="modal">
+    <div class="modal-content">
+        <div class="modal-title">Nouvelle matiere</div>
+        <div>
+            <label>Nom du cours</label>
+            <input id="modalCoursName" type="text" placeholder="Ex: Systemes d'exploitation">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Jour</label>
+            <select id="modalCoursJour">
+                <option value="">Choisir un jour</option>
+                <option value="Lundi">Lundi</option>
+                <option value="Mardi">Mardi</option>
+                <option value="Mercredi">Mercredi</option>
+                <option value="Jeudi">Jeudi</option>
+                <option value="Vendredi">Vendredi</option>
+                <option value="Samedi">Samedi</option>
+            </select>
+        </div>
+        <div style="margin-top:10px;">
+            <label>Heure</label>
+            <input id="modalCoursHeure" type="text" placeholder="Ex: 08:00-10:00">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Classe</label>
+            <select id="modalCoursClasse">
+                <option value="">Choisir une classe</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmAddMatiere" class="btn green">Ajouter</button>
+            <button id="cancelAddMatiere" class="btn-gray">Annuler</button>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal Nouvel Etudiant -->
+<div id="modalAddStudent" class="modal">
+    <div class="modal-content">
+        <div class="modal-title">Nouvel etudiant</div>
+        <div>
+            <label>Code etudiant</label>
+            <input id="modalStudentCode" type="text" placeholder="Ex: ETU006">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Nom complet</label>
+            <input id="modalStudentName" type="text" placeholder="Ex: Fatima El Amrani">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Classe</label>
+            <select id="modalStudentClass">
+                <option value="">Choisir une classe</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmAddStudent" class="btn green">Ajouter</button>
+            <button id="cancelAddStudent" class="btn-gray">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouvelle Matiere -->
+<div id="modalAddMatiere" class="modal">
+    <div class="modal-content">
+        <div class="modal-title">Nouvelle matiere</div>
+        <div>
+            <label>Nom du cours</label>
+            <input id="modalCoursName" type="text" placeholder="Ex: Systemes d'exploitation">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Jour</label>
+            <select id="modalCoursJour">
+                <option value="">Choisir un jour</option>
+                <option value="Lundi">Lundi</option>
+                <option value="Mardi">Mardi</option>
+                <option value="Mercredi">Mercredi</option>
+                <option value="Jeudi">Jeudi</option>
+                <option value="Vendredi">Vendredi</option>
+                <option value="Samedi">Samedi</option>
+            </select>
+        </div>
+        <div style="margin-top:10px;">
+            <label>Heure</label>
+            <input id="modalCoursHeure" type="text" placeholder="Ex: 08:00-10:00">
+        </div>
+        <div style="margin-top:10px;">
+            <label>Classe</label>
+            <select id="modalCoursClasse">
+                <option value="">Choisir une classe</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmAddMatiere" class="btn green">Ajouter</button>
+            <button id="cancelAddMatiere" class="btn-gray">Annuler</button>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    const students = [
+        { id: 1, code: "ETU001", name: "Salma Sabri", classe: "GL-1A", email: "s.sabri@etudiant.ma" },
+        { id: 2, code: "ETU002", name: "Amine Benghana", classe: "GL-1A", email: "a.benghana@etudiant.ma" },
+        { id: 3, code: "ETU003", name: "Youssef Karimi", classe: "GL-1A", email: "y.karimi@etudiant.ma" },
+        { id: 4, code: "ETU004", name: "Nadia Tahiri", classe: "GL-2B", email: "n.tahiri@etudiant.ma" },
+        { id: 5, code: "ETU005", name: "Omar Ziani", classe: "GL-2B", email: "o.ziani@etudiant.ma" }
+    ];
+
+    const courses = [
+        { name: "Algorithmique", desc: "Bases de l algorithmique", classe: "GL-1A", schedule: "Lundi 08:00-10:00", teacher: "Abdelati Reha" },
+        { name: "Base de donnees", desc: "SQL et modelisation", classe: "GL-1A", schedule: "Mercredi 10:00-12:00", teacher: "Abdelati Reha" },
+        { name: "Programmation Java", desc: "POO et Java", classe: "GL-1A", schedule: "Vendredi 14:00-16:00", teacher: "Siti Hajar El Gourari" },
+        { name: "Reseaux", desc: "Architecture reseau", classe: "GL-2B", schedule: "Mardi 08:00-10:00", teacher: "Yassine Safsouf" }
+    ];
+
+    let attendance = JSON.parse(localStorage.getItem("dashboard_simple_attendance")) || [
+        { studentId: 1, date: "2026-04-20", status: "Present" },
+        { studentId: 1, date: "2026-04-21", status: "Present" },
+        { studentId: 1, date: "2026-04-22", status: "Absent" },
+        { studentId: 2, date: "2026-04-20", status: "Present" },
+        { studentId: 2, date: "2026-04-21", status: "Absent" },
+        { studentId: 2, date: "2026-04-22", status: "Absent" },
+        { studentId: 3, date: "2026-04-20", status: "Absent" },
+        { studentId: 3, date: "2026-04-21", status: "Absent" },
+        { studentId: 3, date: "2026-04-22", status: "Absent" },
+        { studentId: 4, date: "2026-04-20", status: "Present" },
+        { studentId: 5, date: "2026-04-20", status: "Present" },
+        { studentId: 5, date: "2026-04-21", status: "Retard" },
+        { studentId: 5, date: "2026-04-22", status: "Justifie" }
+    ];
+
+    let donutChart = null;
+    let barChart = null;
+
+    function saveAttendance() {
+        localStorage.setItem("dashboard_simple_attendance", JSON.stringify(attendance));
+    }
+
+    function showPage(pageName) {
+        document.querySelectorAll(".menu-item").forEach(function (button) {
+            button.classList.toggle("active", button.dataset.page === pageName);
+        });
+
+        document.querySelectorAll(".page").forEach(function (page) {
+            page.classList.remove("active");
+        });
+
+        document.getElementById("page-" + pageName).classList.add("active");
+    }
+
+    function countStatus(status) {
+        return attendance.filter(function (item) {
+            return item.status === status;
+        }).length;
+    }
+
+    function studentRate(studentId) {
+        const items = attendance.filter(function (item) {
+            return item.studentId === studentId;
+        });
+
+        if (items.length === 0) {
+            return 0;
+        }
+
+        const good = items.filter(function (item) {
+            return item.status === "Present" || item.status === "Justifie";
+        }).length;
+
+        return Math.round((good / items.length) * 100);
+    }
+
+    function renderDashboard() {
+        const totalStudents = students.length;
+        const totalCourses = courses.length;
+        const totalAbsences = countStatus("Absent");
+        const totalGood = countStatus("Present") + countStatus("Justifie");
+        const totalRate = attendance.length === 0 ? 0 : Math.round((totalGood / attendance.length) * 100);
+
+        document.getElementById("kpiStudents").textContent = totalStudents;
+        document.getElementById("kpiCourses").textContent = totalCourses;
+        document.getElementById("kpiRate").textContent = totalRate + "%";
+        document.getElementById("kpiAbsences").textContent = totalAbsences;
+
+        const legendData = [
+            { label: "Present", value: countStatus("Present"), color: "#1d9e75" },
+            { label: "Absent", value: countStatus("Absent"), color: "#ef4444" },
+            { label: "Justifie", value: countStatus("Justifie"), color: "#3b82f6" },
+            { label: "Retard", value: countStatus("Retard"), color: "#f97316" }
+        ];
+
+        let legendHtml = "";
+        legendData.forEach(function (item) {
+            legendHtml += `
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:${item.color};"></span>
+                    <span>${item.label} (${item.value})</span>
+                </div>
+            `;
+        });
+        document.getElementById("legendList").innerHTML = legendHtml;
+
+        let alertHtml = "";
+        students.forEach(function (student) {
+            const absences = attendance.filter(function (item) {
+                return item.studentId === student.id && item.status === "Absent";
+            }).length;
+
+            const retards = attendance.filter(function (item) {
+                return item.studentId === student.id && item.status === "Retard";
+            }).length;
+
+            if (absences > 0 || retards > 0) {
+                const badgeClass = absences >= 2 ? "badge-red" : "badge-orange";
+                const badgeText = absences > 0 ? absences + " absences" : retards + " retard";
+                alertHtml += `
+                    <div class="alert-row">
+                        <div>
+                            <div><strong>${student.name}</strong></div>
+                            <div style="font-size:12px;color:#94a3b8;">${student.classe}</div>
+                        </div>
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                `;
+            }
+        });
+        document.getElementById("alertRows").innerHTML = alertHtml || "<div style='color:#64748b;font-size:13px;'>Aucune alerte.</div>";
+
+        renderCharts();
+    }
+
+    function renderCharts() {
+        const presentCount = countStatus("Present");
+        const absentCount = countStatus("Absent");
+        const justifiedCount = countStatus("Justifie");
+        const lateCount = countStatus("Retard");
+
+        if (donutChart) {
+            donutChart.destroy();
+        }
+
+        donutChart = new Chart(document.getElementById("donutChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Absent", "Present", "Justifie", "Retard"],
+                datasets: [{
+                    data: [absentCount, presentCount, justifiedCount, lateCount],
+                    backgroundColor: ["#ef4444", "#1d9e75", "#3b82f6", "#f97316"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        const days = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
+        const presentPerDay = [0, 0, 0, 0, 0, 0, 0];
+        const absentPerDay = [0, 0, 0, 0, 0, 0, 0];
+
+        attendance.forEach(function (item) {
+            const date = new Date(item.date);
+            let index = date.getDay() - 1;
+            if (index < 0) {
+                index = 6;
+            }
+
+            if (item.status === "Present") {
+                presentPerDay[index] += 1;
+            }
+
+            if (item.status === "Absent") {
+                absentPerDay[index] += 1;
+            }
+        });
+
+        if (barChart) {
+            barChart.destroy();
+        }
+
+        barChart = new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: {
+                labels: days,
+                datasets: [
+                    {
+                        label: "Present",
+                        data: presentPerDay,
+                        backgroundColor: "#1d9e75",
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Absent",
+                        data: absentPerDay,
+                        backgroundColor: "#ef4444",
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: "#94a3b8",
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#94a3b8",
+                            stepSize: 1,
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            color: "#f1f5f9"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderStudents() {
+        const searchValue = document.getElementById("searchStudentInput")
+            ? document.getElementById("searchStudentInput").value.trim().toLowerCase()
+            : "";
+        const classValue = document.getElementById("classFilterSelect")
+            ? document.getElementById("classFilterSelect").value
+            : "";
+
+        let html = "";
+        students.forEach(function (student) {
+            const matchesSearch =
+                student.name.toLowerCase().includes(searchValue) ||
+                student.code.toLowerCase().includes(searchValue);
+            const matchesClass = classValue === "" || student.classe === classValue;
+
+            if (!matchesSearch || !matchesClass) {
+                return;
+            }
+
+            const rate = studentRate(student.id);
+            let chipClass = "chip-green";
+            if (rate < 70) chipClass = "chip-orange";
+            if (rate < 40) chipClass = "chip-red";
+
+            html += `
+                <tr>
+                    <td>${student.code}</td>
+                    <td><strong>${student.name}</strong></td>
+                    <td><span class="chip chip-blue">${student.classe}</span></td>
+                    <td><span class="chip ${chipClass}">${rate}%</span></td>
+                </tr>
+            `;
+        });
+        document.getElementById("studentsTable").innerHTML = html;
+    }
+
+    function renderCourses() {
+        let html = "";
+        courses.forEach(function (course) {
+            html += `
+                <div class="card">
+                    <div class="course-title">${course.name}</div>
+                    <div class="course-desc">${course.desc}</div>
+                    <span class="tag">${course.classe}</span>
+                    <span class="tag">${course.schedule}</span>
+                    <span class="tag">${course.teacher}</span>
+                </div>
+            `;
+        });
+        document.getElementById("courseGrid").innerHTML = html;
+    }
+
+    function renderAttendanceForm() {
+        let html = "";
+        students.forEach(function (student) {
+            html += `<option value="${student.id}">${student.code} - ${student.name}</option>`;
+        });
+        document.getElementById("studentSelect").innerHTML = html;
+
+        let editHtml = "";
+        attendance.forEach(function (item, index) {
+            const student = students.find(function (studentItem) {
+                return studentItem.id === item.studentId;
+            });
+            const studentName = student ? student.name : "Etudiant inconnu";
+            editHtml += `<option value="${index}">${studentName} - ${item.date} - ${item.status}</option>`;
+        });
+        document.getElementById("attendanceEditSelect").innerHTML = editHtml;
+    }
+
+    function renderClassFilter() {
+        const select = document.getElementById("classFilterSelect");
+        const currentValue = select.value;
+        const classes = [];
+
+        students.forEach(function (student) {
+            if (!classes.includes(student.classe)) {
+                classes.push(student.classe);
+            }
+        });
+
+        let html = '<option value="">Toutes les classes</option>';
+        classes.forEach(function (className) {
+            html += `<option value="${className}">${className}</option>`;
+        });
+
+        select.innerHTML = html;
+        select.value = currentValue;
+    }
+
+    function renderReports() {
+        let html = "";
+        students.forEach(function (student) {
+            const rate = studentRate(student.id);
+            const color = rate >= 70 ? "#1d9e75" : "#ef4444";
+
+            html += `
+                <div class="report-row">
+                    <div class="report-name">${student.name}</div>
+                    <div class="report-bar">
+                        <div class="report-fill" style="width:${rate}%; background:${color};"></div>
+                    </div>
+                    <div class="report-value" style="color:${color};">${rate}%</div>
+                </div>
+            `;
+        });
+        document.getElementById("reportRows").innerHTML = html;
+    }
+
+    function renderAll() {
+        renderDashboard();
+        renderClassFilter();
+        renderStudents();
+        renderCourses();
+        renderAttendanceForm();
+        renderReports();
+    }
+
+    function saveStatus(status) {
+        const studentId = Number(document.getElementById("studentSelect").value);
+        const date = document.getElementById("attendanceDate").value;
+
+        if (!date) {
+            document.getElementById("saveMessage").textContent = "Choisis une date.";
+            return;
+        }
+
+        attendance.push({
+            studentId: studentId,
+            date: date,
+            status: status
+        });
+
+        saveAttendance();
+        renderAll();
+
+        const student = students.find(function (item) {
+            return item.id === studentId;
+        });
+
+        document.getElementById("saveMessage").innerHTML =
+            "<strong>" + student.name + "</strong> enregistre comme <strong>" + status + "</strong> pour le " + date + ".";
+    }
+
+    function updateAttendanceStatus() {
+        const index = Number(document.getElementById("attendanceEditSelect").value);
+        const newStatus = document.getElementById("attendanceEditStatus").value;
+
+        if (Number.isNaN(index) || !attendance[index]) {
+            document.getElementById("updateMessage").textContent = "Choisis une presence a modifier.";
+            return;
+        }
+
+        attendance[index].status = newStatus;
+        saveAttendance();
+        renderAll();
+
+        document.getElementById("updateMessage").innerHTML =
+            "Le statut a ete modifie en <strong>" + newStatus + "</strong>.";
+    }
+
+    function exportStudentsCsv() {
+        const rows = [["Code", "Nom complet", "Classe", "Assiduite"]];
+
+        students.forEach(function (student) {
+            rows.push([
+                student.code,
+                student.name,
+                student.classe,
+                studentRate(student.id) + "%"
+            ]);
+        });
+
+        const csvContent = rows.map(function (row) {
+            return row.join(",");
+        }).join("\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "etudiants.csv";
+        link.click();
+    }
+
+    document.querySelectorAll(".menu-item").forEach(function (button) {
+        button.addEventListener("click", function () {
+            showPage(button.dataset.page);
+        });
+    });
+
+    document.querySelectorAll("[data-status]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            saveStatus(button.dataset.status);
+        });
+    });
+
+    document.getElementById("searchStudentInput").addEventListener("input", renderStudents);
+    document.getElementById("classFilterSelect").addEventListener("change", renderStudents);
+    document.getElementById("exportStudentsCsvButton").addEventListener("click", exportStudentsCsv);
+    document.getElementById("updateAttendanceButton").addEventListener("click", updateAttendanceStatus);
+
+    document.getElementById("attendanceDate").value = new Date().toISOString().split("T")[0];
+    renderAll();
+
+    // --- Modal Etudiant ---
+    document.getElementById("addStudentBtn").addEventListener("click", function () {
+        const select = document.getElementById("modalStudentClass");
+        const classes = [];
+        students.forEach(function (s) {
+            if (!classes.includes(s.classe)) classes.push(s.classe);
+        });
+        let html = '<option value="">Choisir une classe</option>';
+        classes.forEach(function (c) { html += '<option value="' + c + '">' + c + '</option>'; });
+        select.innerHTML = html;
+        document.getElementById("modalStudentCode").value = "";
+        document.getElementById("modalStudentName").value = "";
+        document.getElementById("modalStudentClass").value = "";
+        document.getElementById("modalAddStudent").classList.add("active");
+    });
+
+    document.getElementById("cancelAddStudent").addEventListener("click", function () {
+        document.getElementById("modalAddStudent").classList.remove("active");
+    });
+
+    document.getElementById("confirmAddStudent").addEventListener("click", function () {
+        const code = document.getElementById("modalStudentCode").value.trim();
+        const name = document.getElementById("modalStudentName").value.trim();
+        const classe = document.getElementById("modalStudentClass").value;
+        if (!code || !name || !classe) {
+            alert("Remplis tous les champs.");
+            return;
+        }
+        const email = name.toLowerCase().replace(/\s+/g, ".") + "@etudiant.ma";
+        students.push({ id: students.length + 1, code: code, name: name, classe: classe, email: email });
+        document.getElementById("modalAddStudent").classList.remove("active");
+        renderAll();
+    });
+
+    // --- Modal Matiere ---
+    document.getElementById("addMatiereBtn").addEventListener("click", function () {
+        const select = document.getElementById("modalCoursClasse");
+        const classes = [];
+        students.forEach(function (s) {
+            if (!classes.includes(s.classe)) classes.push(s.classe);
+        });
+        let html = '<option value="">Choisir une classe</option>';
+        classes.forEach(function (c) { html += '<option value="' + c + '">' + c + '</option>'; });
+        select.innerHTML = html;
+        document.getElementById("modalCoursName").value = "";
+        document.getElementById("modalCoursJour").value = "";
+        document.getElementById("modalCoursHeure").value = "";
+        document.getElementById("modalAddMatiere").classList.add("active");
+    });
+
+    document.getElementById("cancelAddMatiere").addEventListener("click", function () {
+        document.getElementById("modalAddMatiere").classList.remove("active");
+    });
+
+    document.getElementById("confirmAddMatiere").addEventListener("click", function () {
+        const name = document.getElementById("modalCoursName").value.trim();
+        const jour = document.getElementById("modalCoursJour").value;
+        const heure = document.getElementById("modalCoursHeure").value.trim();
+        const classe = document.getElementById("modalCoursClasse").value;
+        if (!name || !jour || !heure || !classe) {
+            alert("Remplis tous les champs.");
+            return;
+        }
+        courses.push({ name: name, desc: name, classe: classe, schedule: jour + " " + heure, teacher: "Non attribue" });
+        document.getElementById("modalAddMatiere").classList.remove("active");
+        renderAll();
+    });
+
+    // --- Modal Etudiant ---
+    document.getElementById("addStudentBtn").addEventListener("click", function () {
+        const select = document.getElementById("modalStudentClass");
+        const classes = [];
+        students.forEach(function (s) {
+            if (!classes.includes(s.classe)) classes.push(s.classe);
+        });
+        let html = '<option value="">Choisir une classe</option>';
+        classes.forEach(function (c) { html += '<option value="' + c + '">' + c + '</option>'; });
+        select.innerHTML = html;
+        document.getElementById("modalStudentCode").value = "";
+        document.getElementById("modalStudentName").value = "";
+        document.getElementById("modalStudentClass").value = "";
+        document.getElementById("modalAddStudent").classList.add("active");
+    });
+
+    document.getElementById("cancelAddStudent").addEventListener("click", function () {
+        document.getElementById("modalAddStudent").classList.remove("active");
+    });
+
+    document.getElementById("confirmAddStudent").addEventListener("click", function () {
+        const code = document.getElementById("modalStudentCode").value.trim();
+        const name = document.getElementById("modalStudentName").value.trim();
+        const classe = document.getElementById("modalStudentClass").value;
+        if (!code || !name || !classe) {
+            alert("Remplis tous les champs.");
+            return;
+        }
+        const email = name.toLowerCase().replace(/\s+/g, ".") + "@etudiant.ma";
+        students.push({ id: students.length + 1, code: code, name: name, classe: classe, email: email });
+        document.getElementById("modalAddStudent").classList.remove("active");
+        renderAll();
+    });
+
+    // --- Modal Matiere ---
+    document.getElementById("addMatiereBtn").addEventListener("click", function () {
+        const select = document.getElementById("modalCoursClasse");
+        const classes = [];
+        students.forEach(function (s) {
+            if (!classes.includes(s.classe)) classes.push(s.classe);
+        });
+        let html = '<option value="">Choisir une classe</option>';
+        classes.forEach(function (c) { html += '<option value="' + c + '">' + c + '</option>'; });
+        select.innerHTML = html;
+        document.getElementById("modalCoursName").value = "";
+        document.getElementById("modalCoursJour").value = "";
+        document.getElementById("modalCoursHeure").value = "";
+        document.getElementById("modalAddMatiere").classList.add("active");
+    });
+
+    document.getElementById("cancelAddMatiere").addEventListener("click", function () {
+        document.getElementById("modalAddMatiere").classList.remove("active");
+    });
+
+    document.getElementById("confirmAddMatiere").addEventListener("click", function () {
+        const name = document.getElementById("modalCoursName").value.trim();
+        const jour = document.getElementById("modalCoursJour").value;
+        const heure = document.getElementById("modalCoursHeure").value.trim();
+        const classe = document.getElementById("modalCoursClasse").value;
+        if (!name || !jour || !heure || !classe) {
+            alert("Remplis tous les champs.");
+            return;
+        }
+        courses.push({ name: name, desc: name, classe: classe, schedule: jour + " " + heure, teacher: "Non attribue" });
+        document.getElementById("modalAddMatiere").classList.remove("active");
+        renderAll();
+    });
+</script>
+</body>
+</html>
